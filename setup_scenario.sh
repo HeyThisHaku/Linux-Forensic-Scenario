@@ -23,9 +23,9 @@ log_ok()   { echo -e "\e[32m[OK]\e[0m $1"; }
 log_warn() { echo -e "\e[33m[!]\e[0m $1"; }
 log_err()  { echo -e "\e[31m[ERR]\e[0m $1"; }
 
-if [[ "${1:-}" == "--verify" ]]; then
+verify_lab() {
   echo "=== Verifying Operation Shadow Telemetry Artifacts ==="
-  checks=(
+  local checks=(
     "/etc/hostname"
     "/etc/hosts"
     "/etc/sudoers.d/99-svc-backup"
@@ -62,22 +62,27 @@ if [[ "${1:-}" == "--verify" ]]; then
   last -f /var/log/btmp | head -n 5 || true
   echo "--- Last logins (wtmp) ---"
   last -f /var/log/wtmp | head -n 5 || true
-  exit 0
-fi
+}
 
-if [[ $EUID -ne 0 ]]; then
-  log_err "This script must be run as root (use: sudo bash $0)."
-  exit 1
-fi
+main() {
+  if [[ "${1:-}" == "--verify" ]]; then
+    verify_lab
+    exit 0
+  fi
 
-if ! grep -qiE "ubuntu|debian" /etc/os-release 2>/dev/null; then
-  log_warn "Designed for Ubuntu/Debian VMs. Continuing anyway..."
-fi
+  if [[ $EUID -ne 0 ]]; then
+    log_err "This script must be run as root (use: curl -fsSL ... | sudo bash)."
+    exit 1
+  fi
 
-log_info "Step 1/9: Installing required packages (apache2, net-tools, python3, gzip, vim)..."
-export DEBIAN_FRONTEND=noninteractive
-apt-get update -qq
-apt-get install -y -qq apache2 net-tools python3 gzip vim util-linux >/dev/null
+  if ! grep -qiE "ubuntu|debian" /etc/os-release 2>/dev/null; then
+    log_warn "Designed for Ubuntu/Debian VMs. Continuing anyway..."
+  fi
+
+  log_info "Step 1/9: Installing required packages (apache2, net-tools, python3, gzip, vim)..."
+  export DEBIAN_FRONTEND=noninteractive
+  apt-get update -qq </dev/null
+  apt-get install -y -qq apache2 net-tools python3 gzip vim util-linux </dev/null >/dev/null
 
 log_info "Step 2/9: Configuring timezone (Etc/UTC) and hostname (${NEW_HOSTNAME})..."
 if command -v timedatectl >/dev/null 2>&1; then
@@ -536,6 +541,9 @@ D1_ISO=$(date -u -d "yesterday 14:40:00" "+%Y-%m-%d %H:%M:%S" 2>/dev/null || dat
 touch -d "${D1_ISO}" /var/www/html/uploads/.cache.php /opt/.sync/beacon.sh /tmp/.cache_dump/hr_export.tar.gz /tmp/.cache_dump/payload.bin || true
 
 log_info "Step 9/9: Running quick self-verification..."
-bash "$0" --verify
+verify_lab
 echo ""
 log_ok "Lab setup complete! Hand this Ubuntu VM over to your students for investigation."
+}
+
+main "$@"

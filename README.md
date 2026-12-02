@@ -16,17 +16,29 @@ Your mission is to analyze the live Ubuntu machine and reconstruct the full atta
 
 ## Deployment (On a Fresh Ubuntu VM as Root)
 
+### Option 1: One-Line Install via `curl` (Recommended)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/HeyThisHaku/Linux-Forensic-Scenario/main/setup_scenario.sh | sudo bash
+```
+
+*(If `curl` is not installed yet, use `wget`)*:
+```bash
+wget -qO- https://raw.githubusercontent.com/HeyThisHaku/Linux-Forensic-Scenario/main/setup_scenario.sh | sudo bash
+```
+
+To re-verify all artifacts via `curl`:
+```bash
+curl -fsSL https://raw.githubusercontent.com/HeyThisHaku/Linux-Forensic-Scenario/main/setup_scenario.sh | sudo bash -s -- --verify
+```
+
+### Option 2: Clone Repository
+
 ```bash
 git clone https://github.com/HeyThisHaku/Linux-Forensic-Scenario.git
 cd Linux-Forensic-Scenario
 chmod +x setup_scenario.sh
 sudo ./setup_scenario.sh
-```
-
-To verify all artifacts were created cleanly:
-
-```bash
-sudo ./setup_scenario.sh --verify
 ```
 
 ---
