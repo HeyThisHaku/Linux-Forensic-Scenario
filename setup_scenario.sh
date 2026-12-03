@@ -16,7 +16,7 @@ C2_PORT="4444"
 ROGUE_USER="svc_backup"
 ROGUE_UID="1005"
 ADMIN_USER="admin_ops"
-ADMIN_UID="1001"
+ADMIN_UID="1009"
 
 log_info() { echo -e "\e[34m[+]\e[0m $1"; }
 log_ok()   { echo -e "\e[32m[OK]\e[0m $1"; }
